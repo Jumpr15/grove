@@ -23,6 +23,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
+	"k8s.io/utils/ptr"
 )
 
 func TestResolveGroupName(t *testing.T) {
@@ -372,6 +373,28 @@ func TestHasGPUInPodSpec(t *testing.T) {
 						Resources: corev1.ResourceRequirements{
 							Limits: corev1.ResourceList{
 								constants.GPUResourceName: resource.MustParse("0"),
+							},
+						},
+					},
+				},
+			},
+			expected: false,
+		},
+		{
+			description: "known issue: GPU requested through DRA returns false",
+			podSpec: &corev1.PodSpec{
+				ResourceClaims: []corev1.PodResourceClaim{
+					{
+						Name:              "gpu",
+						ResourceClaimName: ptr.To("gpu-resource-claim-name"),
+					},
+				},
+				Containers: []corev1.Container{
+					{
+						Name: "gpu-container",
+						Resources: corev1.ResourceRequirements{
+							Claims: []corev1.ResourceClaim{
+								{Name: "gpu"},
 							},
 						},
 					},
